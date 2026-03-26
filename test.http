@@ -1,0 +1,44 @@
+### TC-1: Missing header → 400
+GET http://localhost:8080/dealers
+
+### TC-2: Cross-tenant block → 403
+GET http://localhost:8080/dealers/BASIC_ID
+X-Tenant-Id: tenant-B
+
+### TC-3: Create vehicle under PREMIUM dealer
+POST http://localhost:8080/vehicles
+Content-Type: application/json
+X-Tenant-Id: tenant-A
+
+{
+  "dealerId": "PREMIUM_ID",
+  "model": "Tesla Model S",
+  "price": 79999.00,
+  "status": "AVAILABLE"
+}
+
+### TC-4: Create vehicle under BASIC dealer
+POST http://localhost:8080/vehicles
+Content-Type: application/json
+X-Tenant-Id: tenant-A
+
+{
+  "dealerId": "BASIC_ID",
+  "model": "Ford Focus",
+  "price": 22000.00,
+  "status": "AVAILABLE"
+}
+
+### TC-5: subscription=PREMIUM filter → ONLY Tesla should appear
+GET http://localhost:8080/vehicles?subscription=PREMIUM
+X-Tenant-Id: tenant-A
+
+### TC-6: Admin without GLOBAL_ADMIN → 403
+GET http://localhost:8080/admin/dealers/countBySubscription
+X-Tenant-Id: tenant-A
+X-User-Role: USER
+
+### TC-7: Admin with GLOBAL_ADMIN → 200 + counts
+GET http://localhost:8080/admin/dealers/countBySubscription
+X-Tenant-Id: tenant-A
+X-User-Role: GLOBAL_ADMIN

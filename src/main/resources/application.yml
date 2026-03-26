@@ -1,0 +1,29 @@
+# ── application.yml  (production / default profile) ──────────────────────────
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventory_db
+    username: inventory
+    password: inventory
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update          # creates / alters tables on startup; use 'validate' once schema is stable
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true        # readable SQL in logs
+    show-sql: false             # flip to true for debugging
+
+  # Disable auto-configuration for things we don't use
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.inventory: DEBUG
+    org.springframework.security: INFO
